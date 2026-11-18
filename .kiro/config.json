@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "project": "autonomous-project-accelerator",
+  "spec_dir": ".kiro/specs",
+  "steering_dir": ".kiro/steering",
+  "agents": ["backend-agent", "frontend-agent", "qa-agent"],
+  "hooks": ["on-spec-change", "pre-build"],
+  "orchestrator": {
+    "max_context_tokens": 120000,
+    "resume_on_interrupt": true,
+    "auto_fix_passes": 1
+  }
+}
