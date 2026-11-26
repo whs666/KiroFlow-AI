@@ -30,6 +30,23 @@ This repository is a demo that mimics the **Kiro IDE** spec-driven development w
 ### Web app (`src/`)
 An interactive in-browser recreation of the Kiro IDE that walks through the full spec → design → task → generate → test → commit lifecycle.
 
+## Running locally
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+Quality gates: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+Run history is stored in browser `localStorage` by default. To persist it to Supabase, apply
+`supabase/migrations/*` to your project and copy `.env.example` to `.env.local` with
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` filled in.
+
+In the app, **Settings → Quality gate scenario** switches the pre-build gate between pass,
+fail once (recovered by the auto-fix pass) and fail twice (escalated to a human). The
+pipeline itself is simulated in the browser; no real agents or git remote are called.
+
 ## How we built it
 - **AI Agentic Engine**: Powered by Kiro's spec-driven framework for autonomous task execution and multi-tier code generation.
 - **Backend & APIs**: Built with Python, Go, and Java, leveraging asynchronous task orchestration for reliable background process handling.

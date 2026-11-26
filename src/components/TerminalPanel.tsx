@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { TerminalSquare, Trash2 } from "lucide-react";
-import type { LogLine } from "../types";
+import type { LogLine } from "@/types";
 
 interface Props {
   logs: LogLine[];

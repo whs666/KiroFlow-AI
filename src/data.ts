@@ -1,4 +1,4 @@
-import type { GenerationStep, SpecFile, TreeNode } from "./types";
+import type { GenerationStep, SpecFile } from "@/types";
 
 export const SPEC_FILES: SpecFile[] = [
   {
@@ -195,6 +195,27 @@ Generates React + TypeScript components that consume the backend API contract.
 - Components must be responsive (mobile-first).`,
   },
   {
+    name: "infra-agent.md",
+    path: ".kiro/agents/infra-agent.md",
+    phase: "generate",
+    language: "markdown",
+    content: `# Agent: infra-agent
+## Role
+Generates container and CI configuration so generated services build and
+gate the same way everywhere.
+## Inputs
+- design.md architecture section
+- Task list items tagged infra
+- tech.md steering conventions (Docker, GitHub Actions)
+## Outputs
+- Dockerfile for the backend service
+- CI workflow under .github/workflows/
+## Constraints
+- Container must expose a health check against /healthz.
+- CI must run the same gates as the pre-build hook.
+- No secrets in generated files; read them from the CI secret store.`,
+  },
+  {
     name: "qa-agent.md",
     path: ".kiro/agents/qa-agent.md",
     phase: "test",
@@ -264,7 +285,7 @@ Triggers when any file under .kiro/specs/ is modified.
   "project": "autonomous-project-accelerator",
   "spec_dir": ".kiro/specs",
   "steering_dir": ".kiro/steering",
-  "agents": ["backend-agent", "frontend-agent", "qa-agent"],
+  "agents": ["backend-agent", "frontend-agent", "infra-agent", "qa-agent"],
   "hooks": ["on-spec-change", "pre-build"],
   "orchestrator": {
     "max_context_tokens": 120000,
@@ -275,101 +296,12 @@ Triggers when any file under .kiro/specs/ is modified.
   },
 ];
 
-export const WORKSPACE_TREE: TreeNode[] = [
-  {
-    name: ".kiro",
-    path: ".kiro",
-    type: "folder",
-    children: [
-      {
-        name: "specs",
-        path: ".kiro/specs",
-        type: "folder",
-        children: [
-          {
-            name: "project-accelerator",
-            path: ".kiro/specs/project-accelerator",
-            type: "folder",
-            children: [
-              { name: "requirements.md", path: ".kiro/specs/project-accelerator/requirements.md", type: "file", language: "markdown" },
-              { name: "design.md", path: ".kiro/specs/project-accelerator/design.md", type: "file", language: "markdown" },
-              { name: "tasks.md", path: ".kiro/specs/project-accelerator/tasks.md", type: "file", language: "markdown" },
-            ],
-          },
-        ],
-      },
-      {
-        name: "steering",
-        path: ".kiro/steering",
-        type: "folder",
-        children: [
-          { name: "product.md", path: ".kiro/steering/product.md", type: "file", language: "markdown" },
-          { name: "tech.md", path: ".kiro/steering/tech.md", type: "file", language: "markdown" },
-        ],
-      },
-      {
-        name: "agents",
-        path: ".kiro/agents",
-        type: "folder",
-        children: [
-          { name: "backend-agent.md", path: ".kiro/agents/backend-agent.md", type: "file", language: "markdown" },
-          { name: "frontend-agent.md", path: ".kiro/agents/frontend-agent.md", type: "file", language: "markdown" },
-          { name: "qa-agent.md", path: ".kiro/agents/qa-agent.md", type: "file", language: "markdown" },
-        ],
-      },
-      {
-        name: "hooks",
-        path: ".kiro/hooks",
-        type: "folder",
-        children: [
-          { name: "on-spec-change.md", path: ".kiro/hooks/on-spec-change.md", type: "file", language: "markdown" },
-          { name: "pre-build.md", path: ".kiro/hooks/pre-build.md", type: "file", language: "markdown" },
-        ],
-      },
-      { name: "config.json", path: ".kiro/config.json", type: "file", language: "json" },
-    ],
-  },
-  {
-    name: "backend",
-    path: "backend",
-    type: "folder",
-    children: [
-      {
-        name: "src",
-        path: "backend/src",
-        type: "folder",
-        children: [
-          {
-            name: "routes",
-            path: "backend/src/routes",
-            type: "folder",
-            children: [{ name: "healthz.py", path: "backend/src/routes/healthz.py", type: "file", language: "python" }],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    name: "frontend",
-    path: "frontend",
-    type: "folder",
-    children: [
-      {
-        name: "src",
-        path: "frontend/src",
-        type: "folder",
-        children: [
-          {
-            name: "components",
-            path: "frontend/src/components",
-            type: "folder",
-            children: [{ name: "TaskList.tsx", path: "frontend/src/components/TaskList.tsx", type: "file", language: "typescript" }],
-          },
-        ],
-      },
-    ],
-  },
-];
+export const SPEC_NAME = "project-accelerator";
+export const COMMIT_BRANCH = "feat/spec-project-accelerator";
+export const COMMIT_MESSAGE = "feat: generate project-accelerator scaffold from spec";
+
+/** Step id of the pre-build quality gate (the only step that can fail). */
+export const GATE_STEP_ID = "s8";
 
 export const PIPELINE_STEPS: GenerationStep[] = [
   {
@@ -404,7 +336,7 @@ export const PIPELINE_STEPS: GenerationStep[] = [
     phase: "generate",
     agent: "backend-agent",
     title: "Generate backend API",
-    detail: "FastAPI routes + models + /healthz endpoint from task T4",
+    detail: "FastAPI routes + models + migration + /healthz endpoint from task T4",
     status: "pending",
     durationMs: 0,
     artifacts: 4,
@@ -421,30 +353,103 @@ export const PIPELINE_STEPS: GenerationStep[] = [
   },
   {
     id: "s6",
-    phase: "test",
-    agent: "qa-agent",
-    title: "Generate + run tests",
-    detail: "Colocated test files for each route and component, coverage report",
+    phase: "generate",
+    agent: "infra-agent",
+    title: "Generate infra configs",
+    detail: "Dockerfile + GitHub Actions CI workflow from task T6",
     status: "pending",
     durationMs: 0,
-    artifacts: 5,
+    artifacts: 2,
   },
   {
     id: "s7",
     phase: "test",
+    agent: "qa-agent",
+    title: "Generate + run tests",
+    detail: "Colocated test files for each route and component (task T7)",
+    status: "pending",
+    durationMs: 0,
+    artifacts: 3,
+  },
+  {
+    id: GATE_STEP_ID,
+    phase: "test",
     agent: "pre-build hook",
     title: "Quality gate: tsc + eslint + test",
-    detail: "tsc --noEmit | eslint . --max-warnings 0 | npm test --runInBand",
+    detail: "tsc --noEmit | eslint . --max-warnings 0 | npm test",
     status: "pending",
     durationMs: 0,
   },
   {
-    id: "s8",
+    id: "s9",
     phase: "commit",
     agent: "Runtime Bridge",
     title: "Git commit + branch summary",
-    detail: "Branch feat/spec-project-accelerator, 12 files, auto-commit message",
+    detail: `Branch ${COMMIT_BRANCH}, auto-generated commit message`,
     status: "pending",
     durationMs: 0,
   },
 ];
+
+export const STEP_LOGS: Record<string, string[]> = {
+  s1: [
+    "kiro spec-engine --parse requirements.md",
+    "→ extracting user stories... 3 found",
+    "→ extracting functional requirements... 7 found",
+    "→ building intent graph (12 nodes)",
+    "✓ parse complete",
+  ],
+  s2: [
+    "kiro spec-engine --synthesize design",
+    "→ loading steering/product.md + steering/tech.md",
+    "→ generating 3-tier architecture diagram",
+    "→ deriving 4 key decisions from steering context",
+    "✓ design.md written",
+  ],
+  s3: [
+    "kiro spec-engine --plan-tasks",
+    "→ decomposing design into ordered tasks",
+    "→ T1–T12 generated with verification criteria",
+    "✓ tasks.md written",
+  ],
+  s4: [
+    "kiro agent run backend-agent",
+    "→ reading task T4: generate API route handlers + models",
+  ],
+  s5: [
+    "kiro agent run frontend-agent",
+    "→ reading backend route signatures",
+  ],
+  s6: [
+    "kiro agent run infra-agent",
+    "→ reading task T6: Dockerfile + CI workflow",
+  ],
+  s7: [
+    "kiro agent run qa-agent",
+    "→ generating tests for each route + component",
+  ],
+  s8: [
+    "kiro hook run pre-build",
+  ],
+  s9: [
+    `kiro git commit --branch ${COMMIT_BRANCH}`,
+  ],
+};
+
+/** Gate output on a passing run. */
+export const GATE_PASS_LOGS = [
+  "→ tsc --noEmit .......... ✓ pass",
+  "→ eslint . --max-warnings 0 ..... ✓ pass",
+  "→ npm test .... 7 passed",
+  "✓ all quality gates passed",
+];
+
+/** Gate output on a failing run (stderr). */
+export const GATE_FAIL_LOGS = [
+  "→ tsc --noEmit .......... ✓ pass",
+  "✗ eslint . --max-warnings 0 ..... 1 error",
+  "  frontend/src/components/TaskList.tsx:14:22  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any",
+];
+
+export const GATE_FAILURE_REASON =
+  "eslint: @typescript-eslint/no-explicit-any in frontend/src/components/TaskList.tsx:14:22";
