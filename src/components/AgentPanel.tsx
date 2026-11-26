@@ -1,10 +1,8 @@
-import { Check, Loader2, Circle, AlertCircle, Bot, Cog, GitBranch, FileCode, Terminal } from "lucide-react";
-import type { GenerationStep, SpecPhase } from "../types";
+import { Check, Loader2, Circle, AlertCircle, Bot, Cog, GitBranch, FileCode, Terminal, Boxes } from "lucide-react";
+import type { GenerationStep, SpecPhase } from "@/types";
 
 interface Props {
   steps: GenerationStep[];
-  isRunning: boolean;
-  currentPhase: SpecPhase | null;
 }
 
 const PHASE_LABELS: Record<SpecPhase, string> = {
@@ -26,13 +24,14 @@ function StatusIcon({ status }: { status: GenerationStep["status"] }) {
 function agentIcon(agent: string) {
   if (agent.includes("backend")) return <FileCode size={13} className="text-emerald-400" />;
   if (agent.includes("frontend")) return <FileCode size={13} className="text-blue-400" />;
+  if (agent.includes("infra")) return <Boxes size={13} className="text-orange-300" />;
   if (agent.includes("qa")) return <Bot size={13} className="text-violet-400" />;
   if (agent.includes("hook")) return <Cog size={13} className="text-amber-400" />;
   if (agent.includes("Runtime")) return <GitBranch size={13} className="text-orange-400" />;
   return <Terminal size={13} className="text-sky-400" />;
 }
 
-export function AgentPanel({ steps, isRunning }: Props) {
+export function AgentPanel({ steps }: Props) {
   const phases = Object.keys(PHASE_LABELS) as SpecPhase[];
   const doneCount = steps.filter((s) => s.status === "done").length;
   const progress = steps.length > 0 ? (doneCount / steps.length) * 100 : 0;
@@ -99,6 +98,11 @@ export function AgentPanel({ steps, isRunning }: Props) {
                       >
                         {step.title}
                       </span>
+                      {(step.attempts ?? 0) > 1 && (
+                        <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-400">
+                          attempt {step.attempts}
+                        </span>
+                      )}
                       {step.artifacts && step.status === "done" && (
                         <span className="ml-auto rounded-full bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-400">
                           +{step.artifacts} files
@@ -107,6 +111,9 @@ export function AgentPanel({ steps, isRunning }: Props) {
                     </div>
                     {step.status !== "pending" && (
                       <p className="mt-1.5 pl-6 text-[11px] leading-relaxed text-zinc-500">{step.detail}</p>
+                    )}
+                    {step.error && (
+                      <p className="mt-1 pl-6 font-mono text-[10.5px] leading-relaxed text-rose-300/90">{step.error}</p>
                     )}
                     {step.status === "done" && step.durationMs > 0 && (
                       <p className="mt-1 pl-6 font-mono text-[10px] text-zinc-600">

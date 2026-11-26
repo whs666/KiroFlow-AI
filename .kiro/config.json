@@ -3,7 +3,7 @@
   "project": "autonomous-project-accelerator",
   "spec_dir": ".kiro/specs",
   "steering_dir": ".kiro/steering",
-  "agents": ["backend-agent", "frontend-agent", "qa-agent"],
+  "agents": ["backend-agent", "frontend-agent", "infra-agent", "qa-agent"],
   "hooks": ["on-spec-change", "pre-build"],
   "orchestrator": {
     "max_context_tokens": 120000,

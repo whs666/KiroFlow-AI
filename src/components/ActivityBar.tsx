@@ -1,4 +1,4 @@
-import { FileCode2, FolderTree, GitBranch, Settings, TerminalSquare, Bug, Files, Bot } from "lucide-react";
+import { GitBranch, Settings, Search, Bug, Files, Bot, type LucideIcon } from "lucide-react";
 
 export type ActivityView = "explorer" | "agents" | "search" | "git" | "debug" | "settings";
 
@@ -7,10 +7,10 @@ interface Props {
   onSelect: (view: ActivityView) => void;
 }
 
-const ITEMS: { id: ActivityView; icon: typeof FileCode2; label: string }[] = [
+const ITEMS: { id: ActivityView; icon: LucideIcon; label: string }[] = [
   { id: "explorer", icon: Files, label: "Explorer" },
   { id: "agents", icon: Bot, label: "Agents" },
-  { id: "search", icon: FolderTree, label: "Search" },
+  { id: "search", icon: Search, label: "Search" },
   { id: "git", icon: GitBranch, label: "Source Control" },
   { id: "debug", icon: Bug, label: "Run & Debug" },
   { id: "settings", icon: Settings, label: "Settings" },
@@ -27,6 +27,8 @@ export function ActivityBar({ active, onSelect }: Props) {
             key={item.id}
             onClick={() => onSelect(item.id)}
             title={item.label}
+            aria-label={item.label}
+            aria-pressed={isActive}
             className={`group relative mb-1 flex h-10 w-10 items-center justify-center rounded-lg transition-colors ${
               isActive ? "text-white" : "text-zinc-500 hover:text-zinc-300"
             }`}
@@ -40,8 +42,4 @@ export function ActivityBar({ active, onSelect }: Props) {
       })}
     </div>
   );
-}
-
-export function TerminalActivityIcon() {
-  return <TerminalSquare size={22} />;
 }
