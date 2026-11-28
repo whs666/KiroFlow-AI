@@ -1,13 +1,14 @@
-# Kiro IDE Demo — Autonomous Project Accelerator
+# KiroFlow AI — Autonomous Project Accelerator
 
-This repository is a demo that mimics the **Kiro IDE** spec-driven development workflow. It is built entirely on Kiro's concepts: `.kiro` spec files, steering files, custom agents, and hooks.
+An interactive in-browser workspace that demonstrates **Kiro's spec-driven development workflow**, built around `.kiro` spec files, steering rules, custom agents, and quality gate hooks.
 
-> Built for a hackathon to showcase the Kiro "spec-first agentic workflow."
+> Built for Kiroween 2026 to showcase Kiro's spec-first agentic workflow from requirements to commit.
 
 ## What's inside
 
-### `.kiro/` — the spec-driven workspace
-```
+### `.kiro/` — The spec-driven workspace
+
+```text
 .kiro/
 ├── config.json              # Kiro project config
 ├── specs/                   # Spec-first development artifacts
@@ -28,7 +29,15 @@ This repository is a demo that mimics the **Kiro IDE** spec-driven development w
 ```
 
 ### Web app (`src/`)
-An interactive in-browser recreation of the Kiro IDE that walks through the full spec → design → task → generate → test → commit lifecycle.
+
+An interactive in-browser recreation of the Kiro IDE that walks through the full `spec → design → task → generate → test → commit` lifecycle.
+
+In the app, **Settings → Quality gate scenario** switches the pre-build gate between:
+* **Pass** — completes cleanly on the first run
+* **Fail once** — automatically recovered by the self-healing auto-fix pass
+* **Fail twice** — escalates to a human reviewer
+
+*(Note: The agent pipeline itself runs as an interactive simulation in the browser; no external git remote or live agent runtime is invoked.)*
 
 ## Running locally
 
@@ -37,25 +46,34 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Quality gates: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+Quality gates:
 
-Run history is stored in browser `localStorage` by default. To persist it to Supabase, apply
-`supabase/migrations/*` to your project and copy `.env.example` to `.env.local` with
-`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` filled in.
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
 
-In the app, **Settings → Quality gate scenario** switches the pre-build gate between pass,
-fail once (recovered by the auto-fix pass) and fail twice (escalated to a human). The
-pipeline itself is simulated in the browser; no real agents or git remote are called.
+Run history is stored in browser `localStorage` by default. To persist run history to Supabase, apply the migrations in `supabase/migrations/*` to your Supabase project and copy `.env.example` to `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` filled in.
 
 ## How we built it
-- **AI Agentic Engine**: Powered by Kiro's spec-driven framework for autonomous task execution and multi-tier code generation.
-- **Backend & APIs**: Built with Python, Go, and Java, leveraging asynchronous task orchestration for reliable background process handling.
-- **Developer Integration**: Connected with local development environments, terminal automation scripts, and Git repositories for seamless developer experience.
+
+* **Kiro Spec-Driven Architecture (`.kiro/`)**: Structured the entire workflow around Kiro specs (`requirements.md`, `design.md`, `tasks.md`), steering documents, custom agent definitions, and pre-build/on-spec-change hooks.
+* **Frontend & Tooling**: Built with **TypeScript**, **Vite**, **Tailwind CSS**, and **ESLint** to deliver a fast, responsive IDE-like workspace directly in the browser.
+* **State & Persistence**: Uses browser `localStorage` out of the box with optional **Supabase** database integration (with SQL migrations included under `supabase/migrations/`).
 
 ## Challenges we faced
-- Maintaining consistency across multi-tiered software architectures during automated code generation.
-- Optimizing context handling and state synchronization between the spec engine and local runtime environments.
+
+* Designing an intuitive UI that makes multi-stage spec-to-commit execution and agent handoffs easy to inspect without overwhelming the user.
+* Modeling realistic quality-gate failure states, auto-fix recovery loops, and human escalation flows cleanly in client-side state.
 
 ## What's next
-- Expanding custom agent skills and integration adapters for broader ecosystem support.
-- Enhancing automated testing and spec-driven documentation generation.
+
+* Connecting the simulated pipeline to live Kiro CLI execution and real Git repository hooks.
+* Adding customizable spec templates, additional agent roles, and shareable run reports via Supabase.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
